@@ -6,3 +6,9 @@ dependencies = [
     "langchain-groq>=1.2.1",
     "python-dotenv>=1.2.4",
 ]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.6",
+]
