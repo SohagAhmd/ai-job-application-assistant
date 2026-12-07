@@ -9,6 +9,7 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "langchain-groq>=1.2.1",
+    "groq>=0.37.0",
     "python-dotenv>=1.2.4",
 ]
 
@@ -16,6 +17,8 @@ dependencies = [
 dev = [
     "ipykernel>=7.4.0",
     "jupyterlab>=4.6.6",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=1.0.0",
 ]
 
 [tool.setuptools.packages.find]

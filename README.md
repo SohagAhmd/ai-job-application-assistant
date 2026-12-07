@@ -1,258 +1,278 @@
 # AI Job Application Assistant
 
-An LLM-powered application designed for two types of users: **Candidates (Job Seekers)** and **Companies (Recruiters / Employers)**.
-
-The application helps candidates understand their job readiness and helps companies evaluate multiple candidates against specific job requirements using Large Language Models (LLMs).
+An LLM-powered application that analyzes resumes, evaluates job descriptions, and matches candidates with job opportunities using Python, LangChain, and Groq.
 
 ## Overview
 
-Finding the right job and finding the right candidate are two sides of the same process.
+AI Job Application Assistant is an applied AI engineering project designed to demonstrate how Large Language Models (LLMs) can be integrated into practical recruitment workflows.
 
-Candidates need to understand their professional strengths, evaluate job requirements, identify skill gaps, and prepare for applications.
+The application supports two primary use cases:
 
-Companies need to evaluate candidate resumes, compare qualifications against job requirements, and identify suitable candidates efficiently.
+- **Candidate:** Analyze a resume, understand its strengths, and evaluate how well it matches a job description.
+- **Company / Recruiter:** Analyze job requirements and screen multiple resumes against a specific job description.
 
-**AI Job Application Assistant** aims to address both needs through AI-powered analysis and workflow automation built with Python, LangChain, and Groq.
+The project focuses on building the core AI processing engine with modular architecture, reusable components, asynchronous execution, and reliable LLM interactions.
 
-The application supports two primary user roles:
+## Core Features
 
-- **Candidate:** Analyze personal resumes, evaluate job opportunities, identify skill gaps, and prepare for job applications.
-- **Company:** Analyze job descriptions, screen multiple resumes, compare candidates, and identify suitable applicants.
+- **Resume Analysis:** Extract structured information from resume text, including skills, education, work experience, and professional summary.
+- **Job Description Analysis:** Extract key requirements, qualifications, skills, and responsibilities from job descriptions.
+- **Resume-to-Job Matching:** Evaluate candidate suitability and generate a structured matching result.
+- **Batch Resume Screening:** Analyze multiple resumes and match them against a single job description.
+- **Failure Handling:** Handle individual failures during batch processing without losing successful results.
 
-## User Roles & Core Features
+## Engineering & Architecture
 
-### 1. Candidate — Job Seeker
+This project goes beyond basic LLM API integration. It demonstrates how to design modular and reliable AI-powered workflows using modern Python and LangChain.
 
-Features designed to help individuals improve their job application process.
+The architecture emphasizes separation of concerns, reusable components, asynchronous execution, controlled concurrency, batch processing, provider-independent error handling, and fault tolerance.
 
-#### Resume Analysis
+It also incorporates software engineering practices such as structured data validation, automated testing, centralized configuration, and environment-based secret management.
 
-- Extract skills, work experience, and educational background.
-- Organize resume information into structured data.
-- Identify key professional strengths.
+### 1. System Architecture
 
-#### Job Description Analysis
-
-- Extract required skills and qualifications.
-- Identify experience requirements.
-- Summarize key responsibilities.
-
-#### Job Matching
-
-- Compare resume information with job requirements.
-- Evaluate relevant skills and experience.
-- Generate structured match results.
-
-#### Skill Gap Analysis
-
-- Identify skills required by the job but missing from the resume.
-- Highlight underrepresented qualifications.
-- Suggest areas for improvement.
-
-#### Interview Preparation (Planned)
-
-- Generate role-specific technical and behavioral interview questions.
-- Focus on skills and responsibilities mentioned in the job description.
-
-#### Application Support (Planned)
-
-- Generate tailored cover letter drafts.
-- Prepare job application content based on the resume and job description.
-
-### 2. Company — Recruiter / Employer
-
-Features designed to help companies evaluate candidates efficiently.
-
-#### Job Description Analysis
-
-- Extract required skills, qualifications, and experience.
-- Identify important job requirements.
-- Generate structured job requirement information.
-
-#### Bulk Resume Screening
-
-- Process multiple candidate resumes against a single job description.
-- Analyze resumes using batch processing.
-- Compare candidate qualifications with job requirements.
-
-#### Candidate Matching
-
-- Match each candidate against the target job description.
-- Generate individual match scores and skill gap information.
-- Help recruiters identify relevant candidates.
-
-#### Candidate Evaluation (Planned)
-
-- Rank candidates based on matching results.
-- Compare candidate strengths and weaknesses.
-- Support recruiter decision-making with structured insights.
-
-## Application Workflows
-
-### Candidate Workflow
+The application follows a layered architecture where each component has a specific responsibility.
 
 ```text
-Resume + Job Description
-          |
-          v
-   Resume Analysis
-          |
-          v
-Job Description Analysis
-          |
-          v
-     Job Matching
-          |
-          v
-   Skill Gap Analysis
-          |
-          v
-    Match Results
+                 AI JOB APPLICATION ASSISTANT
+                           |
+                           v
+                  +------------------+
+                  |    User Input    |
+                  |      (CLI)       |
+                  +------------------+
+                           |
+                           v
+                  +------------------+
+                  |  Workflow Layer  |
+                  |                  |
+                  | Orchestration    |
+                  +------------------+
+                           |
+                           v
+                  +------------------+
+                  |   Service Layer  |
+                  |                  |
+                  | Application Logic|
+                  +------------------+
+                           |
+                           v
+                  +------------------+
+                  |    Chain Layer   |
+                  |    (LangChain)   |
+                  +------------------+
+                           |
+                +----------+----------+
+                |                     |
+                v                     v
+        +---------------+     +----------------+
+        | Prompt        |     | LLM            |
+        | Templates     |     | Configuration  |
+        +---------------+     +----------------+
+                |                     |
+                +----------+----------+
+                           |
+                           v
+              +-------------------------+
+              |    Reliability Layer    |
+              |                         |
+              |  - Retry Mechanism      |
+              |  - Timeout Protection   |
+              |  - Error Handling       |
+              +-------------------------+
+                           |
+                           v
+              +-------------------------+
+              |      Groq LLM API       |
+              |                         |
+              |  + Rate Limiter         |
+              +-------------------------+
+                           |
+                           v
+              +-------------------------+
+              |   Structured Output     |
+              |                         |
+              |   Pydantic Validation   |
+              +-------------------------+
+                           |
+                           v
+                  +------------------+
+                  |  Final Results   |
+                  +------------------+
 ```
 
-### Company Workflow — Bulk Resume Screening
+**Layer responsibilities:**
+
+- **Workflow Layer:** Orchestrates individual and batch processing workflows.
+- **Service Layer:** Handles application-level operations and coordinates AI chains.
+- **Chain Layer:** Connects prompts, LLM calls, and output processing using LangChain.
+- **Prompt Templates:** Define instructions for resume analysis, job description analysis, and matching.
+- **LLM Configuration:** Centralizes model initialization and rate-limiting configuration.
+- **Reliability Layer:** Provides retry and timeout protection for LLM execution.
+- **Provider Adapter:** Normalizes provider-specific errors into application-level error types.
+- **Pydantic Schemas:** Validate and represent structured AI outputs.
+
+### 2. Workflow Orchestration
+
+The application supports two main execution workflows.
+
+#### Individual Resume-to-Job Matching
+
+Analyzes one resume and one job description concurrently before generating a matching result.
 
 ```text
-Multiple Candidate Resumes
-          |
-          v
-   Batch Resume Analysis
-          |
-          +-------------------+
-          |                   |
-          v                   v
-   Resume Results      Job Description
-                              |
-                              v
-                    Job Description Analysis
-          |                   |
-          +---------+---------+
-                    |
-                    v
-             Batch Job Matching
-                    |
-                    v
-          Candidate Match Results
-                    |
-                    v
-          Candidate Evaluation
+       +----------------+       +---------------------+
+       |  Resume Text   |       | Job Description Text|
+       +----------------+       +---------------------+
+                |                         |
+                v                         v
+       +----------------+       +---------------------+
+       | Resume         |       | Job Description     |
+       | Analysis Chain |       | Analysis Chain      |
+       +----------------+       +---------------------+
+                |                         |
+                +------------+------------+
+                             |
+                             v
+                    +----------------+
+                    | asyncio.gather |
+                    +----------------+
+                             |
+                             v
+                    +----------------+
+                    | Job Matching   |
+                    | Chain          |
+                    +----------------+
+                             |
+                             v
+                    +----------------+
+                    | Match Result   |
+                    +----------------+
 ```
 
-The company workflow analyzes the job description once and reuses the structured result when matching multiple candidates.
+#### Batch Resume Screening
 
-## System Architecture & Engineering Concepts
+Analyzes multiple resumes, evaluates them against a common job description, and separates successful results from failures.
 
-This project is not only about integrating LLM APIs. It also focuses on applying practical software engineering and system design concepts to build reliable AI-powered applications.
+```text
+       +---------------------+
+       | Multiple Resumes    |
+       +---------------------+
+                  |
+                  v
+       +---------------------+       +---------------------+
+       | Batch Resume        |       | Job Description     |
+       | Analysis            |       | Analysis             |
+       +---------------------+       +---------------------+
+                  |                            |
+                  +-------------+--------------+
+                                |
+                                v
+                       +----------------+
+                       | asyncio.gather |
+                       +----------------+
+                                |
+                                v
+                       +----------------+
+                       | Prepare Match  |
+                       | Inputs         |
+                       +----------------+
+                                |
+                                v
+                       +----------------+
+                       | job_match_chain|
+                       | .abatch()      |
+                       +----------------+
+                                |
+                                v
+                    +-----------+-----------+
+                    |                       |
+                    v                       v
+           +----------------+      +----------------+
+           | Successful     |      | Failed         |
+           | Results        |      | Results        |
+           +----------------+      +----------------+
+```
 
-### 1. LLM Integration & Configuration
+### 3. Key Engineering Concepts
 
-- Integrating Groq-hosted LLMs using LangChain.
-- Centralized model configuration.
-- Environment-based API credentials and model settings.
-- Separate model configurations for analytical and creative tasks.
+| Area                   | Implementation                                               |
+| ---------------------- | ------------------------------------------------------------ |
+| LLM Integration        | Groq API with LangChain                                      |
+| Prompt Management      | Reusable prompt templates                                    |
+| Structured Output      | Pydantic schemas and output parsing                          |
+| Orchestration          | LangChain Expression Language (LCEL)                         |
+| Asynchronous Execution | `asyncio`, `ainvoke()`, `abatch()`                           |
+| Concurrency Control    | `asyncio.Semaphore` and `max_concurrency`                    |
+| Rate Limiting          | LangChain `InMemoryRateLimiter`                              |
+| Retry Mechanism        | Custom provider-independent retry logic                      |
+| Timeout Protection     | Custom timeout handling                                      |
+| Error Handling         | Provider error normalization and typed exceptions            |
+| Batch Processing       | Partial failure handling with successful result preservation |
+| Testing                | Pytest unit and integration tests                            |
 
-### 2. Prompt & Structured Output
+## Tech Stack
 
-- Reusable prompt templates.
-- Pydantic schemas for structured data.
-- Pydantic Output Parser for validating LLM responses.
-- Structured resume, job description, and job matching results.
-
-### 3. Workflow Orchestration
-
-- LangChain Expression Language (LCEL).
-- Sequential LLM workflows.
-- Multi-step processing pipelines.
-- Reusable chains and service-layer separation.
-- Separate workflows for individual job matching and bulk resume screening.
-
-### 4. Asynchronous Execution
-
-- Asynchronous LLM execution using `ainvoke()`.
-- Concurrent execution of independent tasks using `asyncio.gather()`.
-- Reduced waiting time for independent Resume and Job Description analysis.
-
-### 5. Concurrency Control
-
-- `asyncio.Semaphore` for limiting concurrent LLM operations.
-- LangChain `max_concurrency` for controlling batch execution.
-- Preventing excessive simultaneous requests.
-
-### 6. Rate Limiting
-
-- LangChain `InMemoryRateLimiter`.
-- Token Bucket-based request rate control.
-- Shared rate limiter across configured LLM instances.
-- Controlling request frequency to reduce rate-limit errors.
-
-### 7. Reliability & Fault Tolerance
-
-- Retry mechanism using LangChain `with_retry()`.
-- Exponential backoff.
-- Jitter to reduce synchronized retry attempts.
-- Timeout protection using `asyncio.timeout()`.
-- Reusable timeout and retry wrappers using `RunnableLambda`.
-
-### 8. Batch Processing
-
-- Multiple input processing using `abatch()`.
-- Dedicated batch service for resume analysis.
-- Batch job matching against a shared job description.
-- Concurrency control during batch execution.
-
-### 9. Error Handling & Validation
-
-- Pydantic validation.
-- Structured output parsing.
-- Handling LLM response and parsing failures.
-- Retry and timeout behavior for failed LLM requests.
-
-### 10. Cost & Observability (In Progress)
-
-- Token usage tracking.
-- LLM request latency measurement.
-- API cost estimation.
-- Monitoring execution behavior.
-
-## Technology Stack
-
-| Technology | Purpose                                      |
-| ---------- | -------------------------------------------- |
-| Python     | Core application logic                       |
-| LangChain  | LLM integration and workflow orchestration   |
-| Groq API   | LLM inference                                |
-| Pydantic   | Structured data and validation               |
-| asyncio    | Asynchronous execution                       |
-| JupyterLab | Experimentation and development              |
-| uv         | Python environment and dependency management |
+| Technology  | Purpose                                   |
+| ----------- | ----------------------------------------- |
+| Python 3.13 | Core programming language                 |
+| LangChain   | LLM integration and orchestration         |
+| Groq        | LLM provider                              |
+| Pydantic    | Data validation and structured output     |
+| asyncio     | Asynchronous execution                    |
+| pytest      | Automated testing                         |
+| uv          | Python package and environment management |
 
 ## Project Structure
 
 ```text
 ai-job-application-assistant/
-├── notebooks/
+│
 ├── src/
-│   ├── chains/
 │   ├── config/
-│   │   ├── llm.py
 │   │   ├── concurrency.py
+│   │   ├── llm.py
+│   │   ├── llm_errors.py
 │   │   ├── rate_limiter.py
 │   │   └── reliability.py
+│   │
+│   ├── providers/
+│   │   └── groq.py
+│   │
 │   ├── prompts/
+│   │   ├── resume.py
+│   │   ├── job_description.py
+│   │   └── job_match.py
+│   │
 │   ├── schemas/
+│   │   ├── resume.py
+│   │   ├── job_description.py
+│   │   └── job_match.py
+│   │
+│   ├── chains/
+│   │   ├── resume_analysis.py
+│   │   ├── job_description_analysis.py
+│   │   └── job_match.py
+│   │
 │   ├── services/
 │   │   ├── resume_service.py
 │   │   ├── resume_batch_service.py
-│   │   └── job_description_service.py
+│   │   ├── job_description_service.py
+│   │   └── cli.py
+│   │
 │   └── workflows/
 │       ├── job_match_workflow.py
 │       └── resume_batch_workflow.py
+│
 ├── tests/
+│   ├── unit/
+│   └── integration/
+│
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml
-├── README.md
-└── uv.lock
+├── uv.lock
+└── README.md
 ```
 
 ## Getting Started
@@ -260,92 +280,74 @@ ai-job-application-assistant/
 ### Prerequisites
 
 - Python 3.13+
-- uv
+- [uv](https://docs.astral.sh/uv/)
 - Groq API key
 
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone git@github.com:SohagAhmd/ai-job-application-assistant.git
+
 cd ai-job-application-assistant
 ```
 
-### 2. Create a Virtual Environment
-
-```bash
-uv venv
-source .venv/bin/activate
-```
-
-### 3. Install Dependencies
+### 2. Install Dependencies
 
 ```bash
 uv sync --dev
 ```
 
-### 4. Configure Environment Variables
+### 3. Configure Environment Variables
 
-Create a `.env` file in the project root:
-
-```env
-GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=your_groq_model
-```
-
-Never commit your actual API key to version control.
-
-### 5. Launch JupyterLab
+Create your environment file:
 
 ```bash
-uv run jupyter lab
+cp .env.example .env
+```
+
+Add your Groq API key and model configuration to `.env`, following the variable names in `.env.example`.
+
+### 4. Run Tests
+
+```bash
+uv run pytest -v
 ```
 
 ## Development Roadmap
 
-- [x] LLM API integration and prompt templates
-- [x] Structured output and data validation
-- [x] Multi-step workflow orchestration
-- [x] Asynchronous execution
+- [x] LLM API integration
+- [x] Resume analysis
+- [x] Job description analysis
+- [x] Structured output with Pydantic
+- [x] LCEL-based chain orchestration
+- [x] Asynchronous LLM execution
 - [x] Concurrency control
 - [x] Rate limiting
-- [x] Retry and timeout mechanisms
+- [x] Provider-independent error handling
+- [x] Retry mechanism
+- [x] Timeout protection
 - [x] Batch resume analysis
-- [x] Batch job matching
+- [x] Batch resume matching
+- [x] Partial failure handling
+- [x] Unit and integration tests
 - [ ] Token usage and cost tracking
-- [ ] Observability and performance monitoring
-- [ ] Fallback model integration
-- [ ] Candidate interview preparation
-- [ ] Application support and cover letter generation
+- [ ] Observability and tracing
 - [ ] PDF resume upload and text extraction
-- [ ] Testing and reliability improvements
-- [ ] Candidate and company application integration
-
-## What I'm Learning
-
-This project is part of my journey toward becoming an **Applied AI Engineer**.
-
-My goal is to understand how to build practical, reliable, and scalable LLM-powered applications using existing AI models and production-oriented engineering practices.
-
-The project provides hands-on experience with:
-
-- **LLM Engineering:** Model integration, prompt templates, structured output, and orchestration.
-- **Async Programming:** Asynchronous execution and parallel processing.
-- **System Design:** Concurrency control, rate limiting, and batch processing.
-- **Reliability Engineering:** Retries, exponential backoff, jitter, and timeout protection.
-- **Data Validation:** Pydantic schemas and structured response validation.
-- **Observability:** Token usage, cost tracking, latency, and execution monitoring.
-- **Application Architecture:** Service-layer separation and reusable workflows.
+- [ ] Fallback LLM provider
+- [ ] FastAPI backend
+- [ ] Frontend interface
 
 ## Development Status
 
 **In Development**
 
-The project is being developed incrementally.
+The core AI processing workflows, reliability mechanisms, batch processing, and automated tests are implemented. Further development will focus on document processing, observability, and application-level integration.
 
-Current development focuses on the core AI analysis workflows, bulk resume screening, and reliability/performance engineering.
+## Author
 
-Future development will expand the application with PDF processing, interview preparation, application support, and additional candidate and company features.
+**MD. Sohag Miah**
 
-## License
+Software Engineer | Applied AI Engineering
 
-No license has been added yet.
+- GitHub: [SohagAhmd](https://github.com/SohagAhmd)
+- Project Repository: [AI Job Application Assistant](https://github.com/SohagAhmd/ai-job-application-assistant)

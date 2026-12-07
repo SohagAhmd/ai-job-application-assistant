@@ -1,4 +1,8 @@
+
+import asyncio
+
 from src.services.resume_service import analyze_resume
+
 
 resume = """
 John Smith
@@ -16,7 +20,13 @@ Education:
 BSc in Computer Science.
 """
 
-result = analyze_resume(resume)
 
-print(type(result))
-print(result)
+async def main():
+    result = await analyze_resume(resume)
+
+    print(type(result))
+    print(result)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

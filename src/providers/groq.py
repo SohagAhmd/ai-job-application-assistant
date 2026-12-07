@@ -17,14 +17,10 @@ from src.config.llm_errors import (
 
 
 def extract_retry_after(error: GroqRateLimitError) -> float | None:
-    """Extract retry delay from Groq response headers or error message."""
-
     response = getattr(error, "response", None)
 
     if response is not None:
-        headers = response.headers
-
-        retry_after = headers.get("retry-after")
+        retry_after = response.headers.get("retry-after")
 
         if retry_after is not None:
             try:
@@ -45,14 +41,10 @@ def extract_retry_after(error: GroqRateLimitError) -> float | None:
 
 
 def normalize_groq_error(error: Exception) -> Exception:
-    """Convert Groq-specific errors into common LLM errors."""
-
     if isinstance(error, GroqRateLimitError):
-        retry_after = extract_retry_after(error)
-
         return LLMRateLimitError(
             str(error),
-            retry_after=retry_after,
+            retry_after=extract_retry_after(error),
         )
 
     if isinstance(error, GroqInternalServerError):

@@ -1,8 +1,21 @@
-.venv/
+# Environment files
 .env
+.env.*
+
+# Keep example environment file
+!.env.example
+
+# Python
+.venv/
 __pycache__/
-*.pyc
-.ipynb_checkpoints/
-# Jupyter notebooks
-notebooks/
+*.py[cod]
 *.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
