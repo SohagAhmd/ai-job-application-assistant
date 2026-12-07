@@ -1,9 +1,12 @@
+
 from src.chains.resume_analysis import resume_analysis_chain
+from src.config.concurrency import llm_semaphore
 
 
-def analyze_resume(resume_text: str):
-    result = resume_analysis_chain.invoke({
-        "resume": resume_text
-    })
+async def analyze_resume(resume_text: str):
+    async with llm_semaphore:
+        result = await resume_analysis_chain.ainvoke({
+            "resume": resume_text
+        })
 
     return result
